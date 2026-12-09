@@ -110,7 +110,7 @@
                   const ignoreRem = (res.headers.get && res.headers.get('X-ZT-Ignore-Remaining')) || null;
                   const masked = (res.headers.get && res.headers.get('X-ZT-PII-Masked')) || '';
                   const url = (typeof input === 'string') ? input : (input && input.url);
-                  dispatchBlocked(reason, url, { mode, silent, allowProceed, auth, masked, ignoreRemaining: ignoreRem });
+                  dispatchBlocked(reason, url, { mode, silent, allowProceed, auth, masked, ignoreRemaining: ignoreRem, sanitizeUrl: (res.headers.get && res.headers.get('X-ZT-File-Sanitize-Url')) || '' });
                 }
               } else if (dispatchedLoading) {
                 try { window.dispatchEvent(new CustomEvent('ztproxy-clear-loading', { detail: { url: urlStr } })); } catch(_) {}
@@ -135,7 +135,7 @@
               const ignoreRem = (res.headers.get && res.headers.get('X-ZT-Ignore-Remaining')) || null;
               const masked = (res.headers.get && res.headers.get('X-ZT-PII-Masked')) || '';
               const url = (typeof input === 'string') ? input : (input && input.url);
-              dispatchBlocked(reason, url, { mode, silent, allowProceed, auth, masked, ignoreRemaining: ignoreRem });
+              dispatchBlocked(reason, url, { mode, silent, allowProceed, auth, masked, ignoreRemaining: ignoreRem, sanitizeUrl: (res.headers.get && res.headers.get('X-ZT-File-Sanitize-Url')) || '' });
             }
           } else {
             // Allowed path: clear loading if we previously showed it
@@ -173,7 +173,7 @@
   const auth = (this.getResponseHeader && this.getResponseHeader('X-ZT-Auth')) === '1';
   const ignoreRem = (this.getResponseHeader && this.getResponseHeader('X-ZT-Ignore-Remaining')) || null;
   const masked = (this.getResponseHeader && this.getResponseHeader('X-ZT-PII-Masked')) || '';
-    dispatchBlocked(reason, this.__zt_url, { mode, silent, allowProceed, auth, masked, ignoreRemaining: ignoreRem });
+    dispatchBlocked(reason, this.__zt_url, { mode, silent, allowProceed, auth, masked, ignoreRemaining: ignoreRem, sanitizeUrl: (this.getResponseHeader && this.getResponseHeader('X-ZT-File-Sanitize-Url')) || '' });
               }
             }
             else {
