@@ -1277,6 +1277,8 @@ try {
   const silent = (silentHeader && silentHeader.value) === '1';
   const allowProceed = (allowProceedHeader && allowProceedHeader.value) === '1';
   const masked = (maskedHeader && maskedHeader.value) || '';
+  const sanitizeUrlHeader = details.responseHeaders.find(h => h.name.toLowerCase() === 'x-zt-file-sanitize-url');
+  const sanitizeUrl = (sanitizeUrlHeader && sanitizeUrlHeader.value) || '';
   const enforcementType = (enforcementTypeHeader && enforcementTypeHeader.value) || '';
   
   // Check cached auth from storage, but DON'T override for blacklist blocks
@@ -1321,6 +1323,7 @@ try {
                       silent,
                       allowProceed,
                       masked,
+                      sanitizeUrl,
                       auth,
                       ignoreRemaining
                     }, () => { if (chrome.runtime.lastError) { /* suppress missing receiver error */ } });

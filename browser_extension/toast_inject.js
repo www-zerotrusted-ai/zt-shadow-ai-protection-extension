@@ -151,6 +151,14 @@
     }
   }
 
+  // Sanitize-page link: shown only when the proxy sent a valid, env-configured URL (block was for an attached file)
+  function ztSanitizeLinkHtml(url){
+    const u = String(url || '').trim();
+    if (!/^https?:\/\/[^\s"'<>]+$/i.test(u)) return '';
+    const safe = u.replace(/&/g,'&amp;');
+    return '<div style="margin-top:8px;font-size:13px"><a href="' + safe + '" target="_blank" rel="noopener noreferrer" style="color:#4a9eff;text-decoration:underline">Click here to sanitize your files.</a></div>';
+  }
+
   function showToast(reason, url, opts){
   // Guard again in case this runs due to background message on a block page
   try { if ((document.title && /Request Blocked/i.test(document.title)) || document.getElementById('zt-req-allow-btn')) return; } catch(_) {}
@@ -211,12 +219,12 @@
     
     // Check if this is a file upload sanitization block
     const mode = opts && opts.mode ? String(opts.mode) : '';
+    const sanitizeUrl = opts && opts.sanitizeUrl ? String(opts.sanitizeUrl) : '';
     const enforcementType = opts && opts.enforcementType ? String(opts.enforcementType) : '';
     
     console.info('[ZTProxy] Creating toast card - opts.auth:', opts?.auth, 'isAuth:', isAuth, 'showIgnore:', showIgnore, 'showConnect:', !isAuth, 'mode:', mode, 'enforcementType:', enforcementType);
     
-    const isFileUploadBlock = mode === 'file-upload-sanitization' || (reason && reason.includes('Unsanitized file upload'));
-    const sanitizeLink = isFileUploadBlock ? '<div style="margin-top:8px;font-size:13px"><a href="https://zerotrusted.ai/file-sanitization" target="_blank" rel="noopener noreferrer" style="color:#4a9eff;text-decoration:underline">Click here to sanitize your files.</a></div>' : '';
+    const sanitizeLink = ztSanitizeLinkHtml(sanitizeUrl);
     
     // Check if this is a blacklist block (all_requests enforcement)
     const isBlocklistBlock = mode === 'blocklist' && enforcementType === 'all_requests';
@@ -426,9 +434,8 @@
             try{ host = new URL(detail.url, location.href).host; }catch{}
             
             // Check if this is a file upload sanitization block
-            const isFileUploadBlock = detail.mode === 'file-upload-sanitization' || (detail.reason && detail.reason.includes('Unsanitized file upload'));
             const reasonText = detail.reason || 'Blocked by ZeroTrusted.ai';
-            const sanitizeLink = isFileUploadBlock ? '<div style="margin-top:8px;font-size:13px"><a href="https://zerotrusted.ai/file-sanitization" target="_blank" rel="noopener noreferrer" style="color:#4a9eff;text-decoration:underline">Click here to sanitize your files.</a></div>' : '';
+            const sanitizeLink = ztSanitizeLinkHtml(detail.sanitizeUrl);
             
             loadingCard.innerHTML = `<div class="row"><img src="https://identity.zerotrusted.ai/img/logo-with-tagline-white.png" alt="ZT" style="height:22px"> <b>Request Blocked</b></div>
               <div class="zt-reason" style="margin-top:6px;opacity:.9">${reasonText}</div>${sanitizeLink}${maskedHtml}
@@ -502,7 +509,7 @@
         
         // Fallback: show normal toast if no loading card present
         const allowProceed = (detail && (detail.allowProceed === true || detail.allowProceed === '1'));
-        showToast(detail.reason, detail.url, { allowProceed, masked: detail.masked, auth: detail.auth, ignoreRemaining: detail.ignoreRemaining });
+        showToast(detail.reason, detail.url, { allowProceed, masked: detail.masked, auth: detail.auth, ignoreRemaining: detail.ignoreRemaining, sanitizeUrl: detail.sanitizeUrl });
       } catch(_) {}
     }, false);
   } catch(_) {}
@@ -529,7 +536,7 @@
   }
   const allowProceed = (msg && (msg.allowProceed === true || msg.allowProceed === '1'));
   console.info('[ZTProxy] showing toast for blocked request, auth=', msg.auth, 'enforcementType=', msg.enforcementType);
-  showToast(msg.reason, msg.url, { allowProceed, masked: msg.masked, auth: msg.auth, ignoreRemaining: msg.ignoreRemaining, mode: msg.mode, enforcementType: msg.enforcementType });
+  showToast(msg.reason, msg.url, { allowProceed, masked: msg.masked, auth: msg.auth, ignoreRemaining: msg.ignoreRemaining, mode: msg.mode, enforcementType: msg.enforcementType, sanitizeUrl: msg.sanitizeUrl });
       }
       // Health status messages from background
       if (msg && msg.type === 'ZT_HEALTH_CRITICAL') {
